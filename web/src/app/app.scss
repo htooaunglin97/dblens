@@ -1,0 +1,95 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.shell {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+  letter-spacing: -0.03em;
+}
+
+.tagline {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+  color: var(--pg-muted);
+}
+
+.status {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--pg-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--pg-muted);
+}
+
+.card {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--pg-border);
+  border-radius: 0.75rem;
+  background: var(--pg-surface);
+}
+
+.card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.hint {
+  margin: 0 0 1.25rem;
+  color: var(--pg-muted);
+  line-height: 1.5;
+}
+
+code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+  background: var(--pg-code-bg);
+  font-size: 0.9em;
+}
+
+button {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--pg-accent);
+  border-radius: 0.4rem;
+  background: var(--pg-accent);
+  color: #04222b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  margin: 1rem 0 0;
+  color: var(--pg-error);
+}
+
+.empty {
+  margin: 1rem 0 0;
+  color: var(--pg-muted);
+  font-style: italic;
+}
+
+.result {
+  margin: 1.25rem 0 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: var(--pg-code-bg);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}

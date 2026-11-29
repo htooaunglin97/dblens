@@ -1,0 +1,32 @@
+<main class="shell">
+  <header>
+    <h1>PgLens</h1>
+    <p class="tagline">
+      A local-first PostgreSQL workbench that explains why your query is slow — safely.
+    </p>
+    <p class="status">Pre-alpha · Step 0 skeleton · transport seam proof</p>
+  </header>
+
+  <section class="card">
+    <h2>Backend probe</h2>
+    <p class="hint">
+      Calls <code>GET /api/v1/probe</code> through the injected
+      <code>DbmsTransport</code>. A missing or invalid bearer token returns
+      <code>401</code>.
+    </p>
+
+    <button type="button" (click)="probe()" [disabled]="loading()">
+      {{ loading() ? 'Probing…' : 'Probe backend' }}
+    </button>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    @if (result(); as probeResult) {
+      <pre class="result">{{ probeResult | json }}</pre>
+    } @else if (!loading() && !error()) {
+      <p class="empty">No probe yet. Start the Rust server, then click the button.</p>
+    }
+  </section>
+</main>
