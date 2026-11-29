@@ -1,0 +1,13 @@
+[package]
+name = "pglens-postgres"
+description = "PgLens PostgreSQL infrastructure adapter (SQLx)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+pglens-domain.workspace = true
+pglens-application.workspace = true
+async-trait.workspace = true

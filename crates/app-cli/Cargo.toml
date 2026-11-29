@@ -1,0 +1,24 @@
+[package]
+name = "pglens-cli"
+description = "PgLens composition root and command-line entry point."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "pglens"
+path = "src/main.rs"
+
+[dependencies]
+pglens-domain.workspace = true
+pglens-application.workspace = true
+pglens-postgres.workspace = true
+pglens-http.workspace = true
+axum.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true

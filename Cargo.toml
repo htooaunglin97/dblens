@@ -1,0 +1,55 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core-domain",
+    "crates/core-application",
+    "crates/infra-postgres",
+    "crates/adapter-http",
+    "crates/app-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/htooaunglin97/pglens"
+homepage = "https://github.com/htooaunglin97/pglens"
+authors = ["PgLens contributors"]
+
+[workspace.dependencies]
+# Internal crates
+pglens-domain = { path = "crates/core-domain" }
+pglens-application = { path = "crates/core-application" }
+pglens-postgres = { path = "crates/infra-postgres" }
+pglens-http = { path = "crates/adapter-http" }
+
+# Runtime
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+axum = "0.8"
+
+# Serialization / errors
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+
+# Async traits (dyn-compatible ports)
+async-trait = "0.1"
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Security
+subtle = "2"
+uuid = { version = "1", features = ["v4"] }
+
+# Test utilities
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
