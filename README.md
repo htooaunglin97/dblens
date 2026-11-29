@@ -109,7 +109,7 @@ checks. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full flow.
 | Workflow | Trigger | Runs |
 |---|---|---|
 | `ci.yml` | Push to `main`/`develop`, all PRs | Format, clippy, Rust tests, smoke test, Angular build and tests, compose checks |
-| `security.yml` | Push, PR, weekly | `cargo audit`, `npm audit` for production deps, dependency review |
+| `security.yml` | Push, PR, weekly | `cargo audit` and production `npm audit` |
 | `release.yml` | Tag `v*.*.*` | Builds Linux, macOS, and Windows binaries, then creates a GitHub Release |
 
 Dependabot opens weekly PRs for Cargo, npm, and Actions updates.

@@ -10,7 +10,7 @@ slice. Update this file in the same PR that changes a pin.
 | Node.js | 24.19.0 | CI uses Node 24 |
 | npm | 11.17.0 | `packageManager` in `web/package.json` |
 | Angular | 22.3.0 | strict, standalone, signals |
-| TypeScript | 6.0.2 | `~6.0.2` |
+| TypeScript | 6.0.3 | `~6.0.2` |
 | Vitest | 5.1.2 | Angular unit-test builder |
 | Axum | 0.8.9 | `axum = "0.8"` |
 | Tokio | 1.54.1 | macros, rt-multi-thread, net, signal |
