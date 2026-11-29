@@ -3,6 +3,7 @@ version: 2
 updates:
   - package-ecosystem: cargo
     directory: "/"
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday
@@ -13,6 +14,7 @@ updates:
 
   - package-ecosystem: npm
     directory: "/web"
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday
@@ -20,9 +22,17 @@ updates:
     groups:
       web-dependencies:
         patterns: ["*"]
+    ignore:
+      # Angular 22 supports TypeScript >=6.0 <6.1.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Angular majors are upgraded deliberately, not by an automated PR.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday
