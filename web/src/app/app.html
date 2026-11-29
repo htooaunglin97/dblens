@@ -1,18 +1,15 @@
 <main class="shell">
   <header>
     <h1>PgLens</h1>
-    <p class="tagline">
-      A local-first PostgreSQL workbench that explains why your query is slow — safely.
-    </p>
-    <p class="status">Pre-alpha · Step 0 skeleton · transport seam proof</p>
+    <p class="tagline">A PostgreSQL client for local development.</p>
+    <p class="status">Pre-alpha. Step 0 skeleton.</p>
   </header>
 
   <section class="card">
     <h2>Backend probe</h2>
     <p class="hint">
-      Calls <code>GET /api/v1/probe</code> through the injected
-      <code>DbmsTransport</code>. A missing or invalid bearer token returns
-      <code>401</code>.
+      Calls <code>GET /api/v1/probe</code> through <code>DbmsTransport</code>.
+      A missing or invalid token returns <code>401</code>.
     </p>
 
     <button type="button" (click)="probe()" [disabled]="loading()">
