@@ -1,39 +1,40 @@
-# Security Policy
+# Security
 
-## Supported versions
+## Reporting
 
-PgLens is pre-alpha. Only the latest commit on `main` receives security fixes.
-
-## Reporting a vulnerability
-
-Please **do not** open a public issue. Use GitHub's private vulnerability
-reporting:
+Use GitHub's private vulnerability reporting:
 
 <https://github.com/htooaunglin97/pglens/security/advisories/new>
 
-Include the affected version/commit, a minimal reproduction, and the impact.
-You can expect an acknowledgement within 72 hours.
+Do not open a public issue. Include the commit, a minimal reproduction, and the
+impact. I aim to acknowledge reports within 72 hours.
 
-## Threat model (summary)
+## Scope
 
-- **Local-only by design.** The server binds to `127.0.0.1` and is intended for
-  disposable local lab databases.
-- **Loopback is not a trust boundary.** Any website can send requests to
-  `127.0.0.1`; therefore every HTTP request and WebSocket upgrade must carry a
-  startup-generated bearer token. Host/Origin allowlisting (anti DNS-rebinding)
-  is required before the web shell is considered production-ready.
-- **The SQL parser is never a security boundary.** Read-only enforcement relies
-  on PostgreSQL roles/grants plus `default_transaction_read_only` and statement
+PgLens is pre-alpha. Only the latest commit on `main` gets fixes.
+
+## Security model
+
+PgLens runs on your machine and connects to databases you already have access
+to. The local web server binds to `127.0.0.1` and requires a token generated at
+startup.
+
+Four things are easy to get wrong here:
+
+- Loopback is not a trust boundary. A web page can send requests to
+  `127.0.0.1`, and DNS rebinding can get around a naive origin check. The bearer
+  token is the current guard. Host/Origin checks and WebSocket validation are
+  still to do.
+- The SQL parser does not enforce read-only access. Enforcement comes from
+  PostgreSQL roles and grants, `default_transaction_read_only`, and statement
   timeouts.
-- **Secrets** live in the OS keyring. The no-persist fallback must never write
-  passwords to disk, logs, or `localStorage`.
-- **The LLM is optional and untrusted.** Catalog comments are treated as
-  untrusted input; generated SQL is never auto-executed.
+- Secrets belong in the OS keyring. If the keyring is unavailable, the app
+  should offer a no-persist mode instead of writing a password to disk.
+- LLM output is a suggestion. Catalog comments are untrusted input, and
+  generated SQL is shown for review. It is not executed automatically.
 
-## Out of scope for v1.0
+## Not covered
 
-- Multi-tenant hosting, cloud credential vaults, and remote access.
-- Arbitrary write/DDL execution against production databases.
-- Security guarantees for third-party LLM providers.
-
-See [docs/PRD.md](docs/PRD.md) for the full safety model.
+Hosted deployments, remote access, cloud credential storage, and write access
+to production databases are out of scope for v1.0. See
+[docs/PRD.md](docs/PRD.md).

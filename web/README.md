@@ -1,21 +1,21 @@
 # PgLens Web
 
-Angular 22 shell for PgLens. It talks to the Rust core only through the
-`DbmsTransport` seam (`src/app/core/transport/`), so the future Tauri shell can
-reuse every feature component unchanged.
+Angular 22 frontend. It talks to the Rust core through `DbmsTransport`
+(`src/app/core/transport/`), not through `HttpClient` directly. That keeps the
+door open for a Tauri transport later.
 
 ## Commands
 
 ```bash
-npm ci            # reproducible install
-npm start         # dev server + proxy to 127.0.0.1:7878
+npm ci            # install exactly what package-lock.json pins
+npm start         # dev server, proxies /api and /healthz to 127.0.0.1:7878
 npm run build     # production bundle in dist/web
-npm test          # Vitest + jsdom
+npm test          # Vitest with jsdom
 ```
 
-## Startup token
+## Token handling
 
-The Rust server prints a URL containing a fragment:
+The server prints a URL with the token in the fragment:
 
 ```text
 http://127.0.0.1:7878/#token=<startup-token>
@@ -27,19 +27,10 @@ For the dev server, open:
 http://localhost:4200/#token=<startup-token>
 ```
 
-`HttpTransport` reads the token from the fragment, strips it from the address
-bar, and keeps it in memory. It is never written to `localStorage` or a cookie.
-
-## Transport seam
-
-```text
-features ──> DBMS_TRANSPORT (InjectionToken) ──> HttpTransport
-                                             └─> TauriTransport (later)
-```
-
-Feature components must not import `HttpClient` directly or branch on platform.
+`HttpTransport` reads the fragment, strips it from the address bar, and keeps
+the token in memory. It is not written to `localStorage` or a cookie.
 
 ## Proxy
 
-`proxy.conf.json` forwards `/api` and `/healthz` to the local Rust server on
-`127.0.0.1:7878`, avoiding browser CORS during development.
+`proxy.conf.json` sends `/api` and `/healthz` to the Rust server on port 7878.
+This avoids CORS during development.

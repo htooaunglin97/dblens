@@ -1,7 +1,7 @@
-# `ml/` — telemetry & anomaly detection (not initialized)
+# `ml/` (not initialized)
 
-This directory is reserved for the Python workspace described in
-[PRD Step 9](../docs/PRD.md#step-9--telemetry--ml-week-14-11-h).
+Reserved for the Python workspace described in
+[PRD Step 9](../docs/PRD.md#step-9-telemetry-and-ml-week-14-about-11-h).
 
 Planned layout:
 
@@ -10,21 +10,21 @@ ml/
 ├── pyproject.toml
 ├── src/pglens_ml/
 │   ├── telemetry.py      # load sanitized CSV/JSONL exports
-│   ├── baseline.py       # rolling median + MAD
+│   ├── baseline.py       # rolling median and MAD
 │   ├── model.py          # Isolation Forest (optional)
 │   └── evaluate.py       # chronological split, precision@k
 ├── tests/
 └── README.md
 ```
 
-Ground rules:
+Rules for this workspace:
 
-- Input is **sanitized telemetry only** — no passwords, literal values, or
-  result rows.
-- Evaluation uses a chronological train/test split grouped by query
+- Input is sanitized telemetry only. No passwords, literal values, or result
+  rows.
+- Evaluation uses a chronological train/test split, grouped by query
   fingerprint.
-- A labeled fault-injection harness (drop index, lower `work_mem`, hold a lock)
-  provides ground truth; an unsupervised model alone is not evidence.
+- Ground truth comes from the fault-injection harness: drop an index, lower
+  `work_mem`, hold a lock. An unsupervised model without labels is not evidence.
 - The MAD baseline ships even if the Isolation Forest is cut.
 
-No Python code is committed yet; adding it is a separate feature slice.
+No Python code is committed yet. Adding it is a separate feature slice.

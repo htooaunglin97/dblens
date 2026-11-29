@@ -1,134 +1,122 @@
 # PgLens
 
-**A local-first PostgreSQL workbench that explains _why_ your query is slow — safely.**
+A PostgreSQL client for local development. Rust backend, Angular frontend,
+with a local web shell now and a Tauri desktop shell planned.
+
+PgLens is built around query diagnostics: paged results, visual `EXPLAIN`
+plans, and an optional local LLM that explains a query. It connects to an
+existing PostgreSQL server; it is not a database engine.
+
+Current state: pre-alpha skeleton. The Angular app can reach one probe endpoint
+through the full stack. Query execution, schema browsing, and `EXPLAIN` are not
+implemented yet.
 
 [![CI](https://github.com/htooaunglin97/pglens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/htooaunglin97/pglens/actions/workflows/ci.yml)
 [![Security](https://github.com/htooaunglin97/pglens/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/htooaunglin97/pglens/actions/workflows/security.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-> **Status:** pre-alpha · Step 0 skeleton. Not usable yet.
-> The first slice only proves the transport → use case → port wiring.
+## Working today
 
-## What it is
+- Axum server on `127.0.0.1` with a bearer token generated at startup.
+- Angular 22 shell and a transport interface (`DbmsTransport`).
+- PostgreSQL 18 lab container with a SELECT-only role.
+- CI for Rust, Angular, and the lab database.
 
-A database **client** (not a storage engine) for PostgreSQL 15–18. Rust core,
-Angular UI, delivered as a local web app first and a Tauri v2 desktop app later.
-It is designed around a diagnostics loop: safe bounded execution, visual
-`EXPLAIN` plans, live activity/lock views, and an optional local LLM that
-explains queries without ever executing generated SQL.
+## Design constraints
 
-## Design commitments
+- Connections are read-only by default. A SELECT-only role, `READ ONLY`
+  transactions, and statement timeouts enforce it. The SQL parser is used for
+  editor features, not access control.
+- Every route except `/healthz` requires the startup token. Binding to loopback
+  is not treated as authentication.
+- Result pages, pool size, cursor lifetime, and LLM requests have fixed limits.
+- Unknown PostgreSQL types render as a placeholder instead of failing the
+  query.
+- The app does not run SQL that an LLM generates.
 
-- **Read-only by default.** Enforcement lives in PostgreSQL grants + session
-  GUCs — never in a SQL parser.
-- **Loopback is not a security boundary.** Every HTTP and WebSocket request
-  carries a startup-generated bearer token; Host/Origin checks land in Step 2.
-- **Nothing unbounded.** Pool size, fetch batch, cursor lifetime, transport
-  credits, and LLM tokens all have explicit limits.
-- **Degrade, don't fail.** Unknown type OIDs render a placeholder cell; a
-  missing LLM provider changes nothing.
-- **Never lose user text.** Tabs and buffers survive refresh, reconnect, crash.
-- **The app never escalates privileges** and never auto-executes generated SQL.
+## Layout
 
-## Architecture (ports & adapters)
-
-```text
-Angular (web/) ──HTTP/WS──> adapter-http (Axum, thin) ─┐
-                                                       ├──> core-application
-Tauri (later)  ──IPC─────> adapter-tauri (thin)      ──┘         │
-                                                                v
-                                                          core-domain
-                                                                ^
-                        infra-postgres / infra-secrets / infra-state
-```
-
-Dependency arrows point inward. `core-application` compiles with **zero**
-SQLx/Axum/Tauri imports; adapters contain no business logic. Wiring happens
-once in `app-cli`.
-
-## Repository layout
-
-| Path | Purpose |
+| Path | Contents |
 |---|---|
-| `crates/core-domain` | Entities, `Cell` wire codec, error taxonomy. No I/O. |
-| `crates/core-application` | Use cases + port traits. No framework deps. |
-| `crates/infra-postgres` | SQLx adapter (stub in this step). |
-| `crates/adapter-http` | Axum adapter + bearer-token guard. |
-| `crates/app-cli` | Composition root (`pglens` binary). |
-| `web/` | Angular UI + `DbmsTransport` seam. |
-| `docker/` | Lab PostgreSQL + read-only role bootstrap. |
-| `docs/decisions/` | Architecture Decision Records. |
-| `ml/` | Python telemetry / anomaly-detection workspace (later). |
-| `scripts/` | Smoke tests and GitHub setup helpers. |
+| `crates/core-domain` | Error types, result cells, column metadata |
+| `crates/core-application` | Use cases and port traits |
+| `crates/infra-postgres` | SQLx adapter (stub for now) |
+| `crates/adapter-http` | Axum routes and token check |
+| `crates/app-cli` | Binary entry point and adapter wiring |
+| `web/` | Angular app and transport layer |
+| `docker/` | Local PostgreSQL lab |
+| `docs/` | PRD, version pins, ADRs |
+| `ml/`, `fixtures/` | Reserved for later slices |
 
-## Quickstart
+Dependencies point inward: `core-application` does not import SQLx, Axum, or
+Tauri. The adapters call it, and `app-cli` wires everything together.
 
-Prerequisites: Rust 1.99 (pinned via `rust-toolchain.toml`), Node 24+, npm 11+,
-Docker (optional, for the lab database).
+## Run it
+
+You need Rust 1.99 (pinned in `rust-toolchain.toml`), Node 24, and npm 11.
 
 ```bash
-# 1. Start the Rust API (prints a URL containing the bearer token)
+# Terminal 1: API server. Prints a URL with the token in the fragment.
 cargo run -p pglens-cli
-# -> open http://127.0.0.1:7878/#token=...
 
-# 2. In another terminal, start the Angular dev server
+# Terminal 2: frontend
 cd web
-npm install
+npm ci
 npm start
-# -> open http://localhost:4200/#token=<paste-token-from-step-1>
 ```
 
-The token is read from the URL fragment, stripped from the address bar, and
-kept in memory only — never in `localStorage` and never in a request log.
+Open `http://localhost:4200/#token=<token-from-terminal-1>` and click
+**Probe backend**.
 
-### Smoke test
+## Smoke test
 
 ```bash
 ./scripts/smoke.sh
 ```
 
-Verifies `/healthz` is public, `/api/v1/probe` rejects missing tokens with
-`401`, and accepts a valid token.
+The script starts the server on a temporary port and checks four things:
+`/healthz` is public, a missing token gets `401`, a wrong token gets `401`, and
+the correct token returns the probe JSON.
 
-### Lab PostgreSQL
+## Lab database
 
 ```bash
 docker compose -f docker/compose.yml up -d
-# postgres 18 on 127.0.0.1:5433, database pglens_lab
-# read-only role: pglens_ro / pglens_ro
 ```
 
-## Branching model
+This starts PostgreSQL 18 on `127.0.0.1:5433` with database `pglens_lab` and a
+read-only login (`pglens_ro` / `pglens_ro`). The container is disposable:
 
-```text
-main       ●──────────────●────────────●   (releases only, protected)
-            \            /            /
-develop      ●──●──●──●──●──●──●──●──●     (integration, protected)
-                \    /       \  /
-feature/*        ●──●         ●●           (short-lived, PR -> develop)
+```bash
+docker compose -f docker/compose.yml down -v
 ```
 
-- `main` — always releasable. Only updated by a reviewed release PR from
-  `develop` (or a hotfix branch). Tagged `vX.Y.Z`.
-- `develop` — integration branch. All feature work merges here.
-- `feature/<slice>`, `fix/<issue>`, `chore/<topic>`, `docs/<topic>` — branched
-  from `develop`, merged back via squash-merged PR.
+## Branches
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.
+| Branch | Purpose |
+|---|---|
+| `main` | Release history. Updated from `develop` by PR, then tagged |
+| `develop` | Integration branch. Feature PRs target this branch |
+| `feature/<name>` | One slice, branched from `develop` |
+| `fix/<name>` | Bug fix, branched from `develop` |
+| `chore/<name>` | Tooling, dependencies, CI |
 
-## CI / CD
+`main` and `develop` are protected and require the `rust`, `web`, and `docker`
+checks. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full flow.
 
-| Workflow | Trigger | What it does |
+## CI and releases
+
+| Workflow | Trigger | Runs |
 |---|---|---|
-| `ci.yml` | push to `main`/`develop`, all PRs | `fmt`, `clippy -D warnings`, Rust tests, Angular build/tests, compose validation |
-| `security.yml` | push, PR, weekly schedule | `cargo audit`, dependency review, production `npm audit` |
-| `release.yml` | tag `v*.*.*` | builds release binaries on Linux/macOS/Windows, publishes a GitHub Release |
+| `ci.yml` | Push to `main`/`develop`, all PRs | Format, clippy, Rust tests, smoke test, Angular build and tests, compose checks |
+| `security.yml` | Push, PR, weekly | `cargo audit`, `npm audit` for production deps, dependency review |
+| `release.yml` | Tag `v*.*.*` | Builds Linux, macOS, and Windows binaries, then creates a GitHub Release |
 
-Dependabot keeps Cargo, npm, and Actions up to date weekly.
+Dependabot opens weekly PRs for Cargo, npm, and Actions updates.
 
-## Documentation
+## Docs
 
-- [Product requirements](docs/PRD.md)
+- [PRD](docs/PRD.md)
 - [Pinned versions](docs/VERSIONS.md)
 - [Architecture decisions](docs/decisions/)
 - [Contributing](CONTRIBUTING.md)
@@ -136,11 +124,7 @@ Dependabot keeps Cargo, npm, and Actions up to date weekly.
 
 ## License
 
-Dual-licensed under either of
+MIT or Apache-2.0, at your option:
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT license ([LICENSE-MIT](LICENSE-MIT))
-
-at your option. Unless you explicitly state otherwise, any contribution
-intentionally submitted for inclusion in this project shall be dual-licensed
-as above, without any additional terms or conditions.
+- [LICENSE-MIT](LICENSE-MIT)
+- [LICENSE-APACHE](LICENSE-APACHE)

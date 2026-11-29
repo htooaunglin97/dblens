@@ -6,7 +6,7 @@ Closes #
 
 ## PRD slice
 
-<!-- e.g. Step 0 — skeleton, F4.1 bounded execution, ADR-0004 spike -->
+<!-- e.g. Step 0 skeleton, F4.1 bounded execution, ADR-0004 spike -->
 
 ## Test plan
 
@@ -24,7 +24,7 @@ Closes #
 - [ ] No secrets, connection strings, or literal query values are logged
 - [ ] No new unbounded buffer, fetch, cursor, or transport frame
 - [ ] Adapters remain thin; no business logic added to Axum/Tauri handlers
-- [ ] Unknown OIDs still degrade per-cell; `int8`/`numeric` never pass through `f64`
+- [ ] Unknown OIDs still degrade per-cell; `int8`/`numeric` do not pass through `f64`
 
 ## Screenshots / recordings
 

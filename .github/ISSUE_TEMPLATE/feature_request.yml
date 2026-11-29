@@ -43,18 +43,18 @@ body:
     attributes:
       label: PRD step
       options:
-        - Step 0 — skeleton
-        - Step 1 — contracts & errors
-        - Step 2 — connect & secrets
-        - Step 3 — catalog & explorer
-        - Step 4 — editor
-        - Step 5 — bounded execution
-        - Step 6 — grid, cancel, history
-        - Step 7 — EXPLAIN viewer
-        - Step 8 — Tauri shell
-        - Step 9 — telemetry & ML
-        - Step 10 — LLM assistant
-        - Step 11 — hardening
+        - Step 0: skeleton
+        - Step 1: contracts and errors
+        - Step 2: connect and secrets
+        - Step 3: catalog and explorer
+        - Step 4: editor
+        - Step 5: bounded execution
+        - Step 6: grid, cancel, history
+        - Step 7: EXPLAIN viewer
+        - Step 8: Tauri shell
+        - Step 9: telemetry and ML
+        - Step 10: LLM assistant
+        - Step 11: hardening
         - Out of scope / v2
     validations:
       required: true

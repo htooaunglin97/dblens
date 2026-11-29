@@ -2,40 +2,36 @@
 
 ## Status
 
-Proposed — must be verified against the pinned SQLx version before Step 2.
+Proposed. Verify against the pinned SQLx version before starting the connection
+slice.
 
 ## Context
 
-SQLx's typed `query()` path uses the extended protocol and decodes every column
-through a Rust type. That produces a large type-codec matrix: `int8`, `numeric`,
-domains, composites, ranges, arrays, `bytea`, `jsonb`, and extension types each
-need handling. An unknown OID can fail the whole result set if decoding is
-strict.
+SQLx's typed `query()` path uses the extended protocol and decodes each column
+through a Rust type. That creates a large codec matrix: `int8`, `numeric`,
+domains, composites, ranges, arrays, `bytea`, `jsonb`, and extension types all
+need handling. A strict decode fails the whole result set when one OID is
+unknown.
 
-The simple query protocol returns values in PostgreSQL text format. This
-collapses decoding to "string or NULL", supports multiple statements per call,
-and makes unknown OIDs harmless. The cost is that bind parameters are not
-available (values must be safely quoted, or parameterization must use the
-extended protocol for specific paths).
+The simple query protocol returns text values. Decoding becomes "string or
+NULL", multiple statements per call work, and unknown OIDs are harmless. The
+cost is that bind parameters are unavailable.
 
 ## Decision
 
-Pending a spike. If SQLx's raw/simple path behaves as expected with the pinned
-version:
+Pending a spike. If SQLx's raw/simple path behaves as expected:
 
 - Use the simple protocol for user-entered read-only queries and catalog
   introspection.
-- Encode `Cell` from text values with explicit type-aware parsing:
-  `int8`/`numeric` remain strings, booleans become `Bool`, `json/jsonb` parse
-  into `serde_json::Value`, `bytea` becomes a bounded hex prefix + length.
-- Keep the extended protocol available for internal parameterized queries
-  (cancel, metadata lookups) where binding is required.
+- Build `Cell` values from text with explicit handling: `int8` and `numeric`
+  stay strings, booleans become `Bool`, JSON parses into `serde_json::Value`,
+  and `bytea` becomes a bounded hex prefix plus length.
+- Keep the extended protocol for internal parameterized queries such as
+  cancellation and metadata lookups.
 
 ## Consequences
 
-- Smaller decode surface and graceful unknown-OID behaviour.
-- Must enforce that user SQL is a single read-only statement at the application
-  level for UX, while PostgreSQL grants and `READ ONLY` transactions remain the
-  actual security boundary.
-- Must avoid string interpolation for any internal query; all internal
-  parameterized queries stay on the extended protocol.
+- Smaller decode surface and graceful handling of unknown types.
+- User SQL still needs a single-statement check for editor behaviour.
+  PostgreSQL grants and `READ ONLY` transactions remain the access control.
+- Internal queries use bind parameters. No string interpolation.
