@@ -1,0 +1,27 @@
+name: pglens-lab
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: pglens-lab
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pglens
+      POSTGRES_PASSWORD: pglens
+      POSTGRES_DB: pglens_lab
+    ports:
+      # Loopback only: never expose the disposable lab database to the LAN.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      # PostgreSQL 18+ images expect the mount at /var/lib/postgresql and keep
+      # version-specific data in a subdirectory.
+      - pglens_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pglens -d pglens_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pglens_pgdata:

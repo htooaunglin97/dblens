@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  rust:
+    name: rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Release build
+        run: cargo build --release --locked -p pglens-cli
+
+      - name: Smoke test HTTP shell
+        env:
+          PGLENS_BIN: target/release/pglens
+        run: ./scripts/smoke.sh
+
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test -- --watch=false
+
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate compose file
+        run: docker compose -f docker/compose.yml config -q
+
+      - name: Start lab PostgreSQL
+        run: docker compose -f docker/compose.yml up -d --wait
+
+      - name: Read-only role can read seed data
+        run: |
+          docker compose -f docker/compose.yml exec -T postgres \
+            psql -U pglens_ro -d pglens_lab -v ON_ERROR_STOP=1 \
+            -c "SELECT count(*) FROM demo_account;"
+
+      - name: Read-only role cannot mutate data
+        run: |
+          if docker compose -f docker/compose.yml exec -T postgres \
+              psql -U pglens_ro -d pglens_lab -v ON_ERROR_STOP=1 \
+              -c "DELETE FROM demo_account;"; then
+            echo "::error::read-only role was able to write"
+            exit 1
+          fi
+          echo "write correctly denied"
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker/compose.yml down -v

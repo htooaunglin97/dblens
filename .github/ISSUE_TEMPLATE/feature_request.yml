@@ -1,0 +1,66 @@
+name: Feature request
+description: Propose a slice that fits the PRD
+title: "feat: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check `docs/PRD.md` first. Proposals that increase scope without naming
+        what they replace are likely to be deferred.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user problem does this solve? Who hits it, and how often?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Keep it small enough for one feature branch.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - AC 1: ...
+        - AC 2: ...
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failure paths to test
+      description: Timeout, malformed input, connection loss, permission denial, oversized result.
+    validations:
+      required: true
+  - type: dropdown
+    id: prd-step
+    attributes:
+      label: PRD step
+      options:
+        - Step 0 — skeleton
+        - Step 1 — contracts & errors
+        - Step 2 — connect & secrets
+        - Step 3 — catalog & explorer
+        - Step 4 — editor
+        - Step 5 — bounded execution
+        - Step 6 — grid, cancel, history
+        - Step 7 — EXPLAIN viewer
+        - Step 8 — Tauri shell
+        - Step 9 — telemetry & ML
+        - Step 10 — LLM assistant
+        - Step 11 — hardening
+        - Out of scope / v2
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
