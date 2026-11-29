@@ -1,0 +1,43 @@
+# Rust
+/target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# Node / Angular
+node_modules/
+/web/dist/
+/web/.angular/
+/web/out-tsc/
+/web/coverage/
+/web/.vite/
+
+# Python
+ml/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local state & secrets
+.env
+.env.*
+!.env.example
+*.local.toml
+*.log
+pglens-state.db*
+*.sqlite
+*.sqlite3
+
+# Test / coverage artifacts
+coverage/
+lcov.info
+/target/nextest/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
