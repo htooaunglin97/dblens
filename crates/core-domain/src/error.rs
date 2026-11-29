@@ -1,11 +1,10 @@
 use serde::Serialize;
 use thiserror::Error;
 
-/// Stable, transport-neutral error categories.
+/// Error categories shared by the HTTP API, IPC, and the UI.
 ///
-/// PostgreSQL SQLSTATE values are mapped into these categories by the
-/// infrastructure layer (see `docs/PRD.md` §4.5). The UI must never depend on
-/// raw driver strings.
+/// The PostgreSQL adapter maps SQLSTATE codes into these variants so callers
+/// do not have to match on driver-specific strings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorCode {
@@ -26,8 +25,8 @@ pub enum ErrorCode {
 impl ErrorCode {
     /// HTTP status used by the Axum adapter.
     ///
-    /// `499` is the conventional client-closed-request code and is accepted by
-    /// the frontend transport even though it is non-standard.
+    /// 499 is non-standard, but it lets the UI distinguish a user cancel from a
+    /// statement timeout.
     pub fn http_status(self) -> u16 {
         match self {
             Self::AuthFailed => 401,
@@ -43,11 +42,10 @@ impl ErrorCode {
     }
 }
 
-/// One error shape for every adapter.
+/// Wire representation of an application error.
 ///
-/// `sqlstate` is populated by the PostgreSQL adapter; `position` is the byte
-/// offset PostgreSQL reports for syntax errors and is used to place an editor
-/// marker.
+/// Optional fields are omitted from JSON when empty. `position` is the byte
+/// offset PostgreSQL reports for syntax errors.
 #[derive(Debug, Clone, Error, Serialize)]
 #[error("{message}")]
 pub struct DomainError {
@@ -59,7 +57,6 @@ pub struct DomainError {
     pub detail: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<String>,
-    /// Byte offset from PostgreSQL — the editor squiggle position.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub position: Option<u32>,
 }
@@ -97,7 +94,7 @@ mod tests {
 
     #[test]
     fn timeout_and_cancel_are_distinct_codes() {
-        // Both arrive as SQLSTATE 57014; recorded intent must disambiguate.
+        // Both arrive as SQLSTATE 57014. The recorded intent picks the variant.
         assert_ne!(ErrorCode::TimedOut, ErrorCode::Cancelled);
         assert_eq!(ErrorCode::TimedOut.http_status(), 408);
         assert_eq!(ErrorCode::Cancelled.http_status(), 499);

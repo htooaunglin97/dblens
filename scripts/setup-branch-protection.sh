@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Applies production-style branch protection to `main` and `develop`.
-# Run once after the first push, and again whenever required checks change.
+# Applies branch protection to `main` and `develop`.
+# Run after the first push, and again when required checks change.
 #
 # Requirements: gh authenticated as a repository admin.
 set -euo pipefail

@@ -1,8 +1,8 @@
-//! Axum delivery adapter.
+//! Axum adapter.
 //!
-//! Handlers are intentionally thin: they translate HTTP into application use
-//! case calls and application errors into a stable JSON shape. No business
-//! logic belongs here.
+//! Handlers translate HTTP requests into use-case calls and map application
+//! errors to the shared JSON shape. Business logic stays in
+//! `pglens-application`.
 
 use std::sync::Arc;
 
@@ -18,18 +18,18 @@ use pglens_application::{ports::CatalogPort, use_cases::Probe};
 use pglens_domain::DomainError;
 use subtle::ConstantTimeEq;
 
-/// Shared adapter state. Cloned per request; all fields are cheap handles.
+/// State shared by handlers.
 #[derive(Clone)]
 pub struct AppState {
-    /// Startup-generated bearer token. Never persisted.
+    /// Token generated at startup. Not persisted.
     pub token: Arc<str>,
     pub catalog: Arc<dyn CatalogPort>,
 }
 
-/// Builds the HTTP router.
+/// Builds the router.
 ///
-/// `healthz` is public so supervisors can probe liveness. Everything else
-/// requires the bearer token.
+/// `/healthz` is public for liveness checks. Every other route requires the
+/// startup token.
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/healthz", get(healthz))
@@ -47,14 +47,13 @@ async fn probe(State(state): State<AppState>) -> Result<impl IntoResponse, ApiEr
     Ok(Json(result))
 }
 
-/// Bearer-token guard.
+/// Checks the bearer token generated at startup.
 ///
-/// Loopback binding is not a security boundary: any website can send requests
-/// to `127.0.0.1`. Every request must present the token generated at startup.
+/// Binding to loopback does not stop other local processes or web pages from
+/// calling the server.
 ///
-/// TODO(step-2): Host allowlist (anti DNS-rebinding), Origin allowlist including
-/// WebSocket upgrades, `Content-Type` enforcement on mutating routes, and
-/// `Sec-Fetch-Site` rejection. See PRD §5.3.
+/// TODO: add Host/Origin checks for DNS rebinding and WebSocket upgrades, JSON
+/// content-type checks, and `Sec-Fetch-Site` rejection.
 async fn require_token(
     State(state): State<AppState>,
     req: Request,
@@ -80,7 +79,7 @@ async fn require_token(
     }
 }
 
-/// Maps a [`DomainError`] to the HTTP contract.
+/// Maps a domain error to the HTTP response contract.
 pub struct ApiError(pub DomainError);
 
 impl From<DomainError> for ApiError {

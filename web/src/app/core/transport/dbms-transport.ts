@@ -1,12 +1,12 @@
 import { InjectionToken } from '@angular/core';
 
-/** Response shape of the skeleton probe endpoint. */
+/** Response from the probe endpoint. */
 export interface ProbeResult {
   app_version: string;
   server_version: string;
 }
 
-/** Stable error shape returned by every transport. */
+/** Error body returned by both transports. */
 export interface ApiErrorPayload {
   code: string;
   message: string;
@@ -17,11 +17,10 @@ export interface ApiErrorPayload {
 }
 
 /**
- * The single seam between Angular features and the Rust core.
+ * Interface between UI features and the Rust core.
  *
- * `HttpTransport` is used by the local web shell today; `TauriTransport` will
- * implement the same interface in a later slice. Feature components must never
- * branch on platform.
+ * The web shell uses HttpTransport. A Tauri transport can implement the same
+ * interface without changing feature code.
  */
 export interface DbmsTransport {
   probe(): Promise<ProbeResult>;

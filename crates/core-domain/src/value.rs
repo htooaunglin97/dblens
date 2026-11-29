@@ -1,13 +1,10 @@
 use serde::{Deserialize, Serialize};
 
-/// Canonical wire representation of one result cell.
+/// A single result value sent to the UI.
 ///
-/// Rules:
-/// - `int8` and `numeric` NEVER travel as JSON numbers; JavaScript loses
-///   precision above `2^53`.
-/// - An unknown type OID degrades to a single [`Cell::Unsupported`] cell and
-///   never fails the whole query.
-/// - `NULL` is distinct from an empty string.
+/// `int8` and `numeric` values are strings because JSON numbers cannot carry
+/// every 64-bit integer. Unknown OIDs become `Unsupported` instead of failing
+/// the query. `Null` is distinct from an empty `Text`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Cell {
@@ -20,13 +17,14 @@ pub enum Cell {
     Unsupported { oid: u32, type_name: String },
 }
 
-/// Column metadata required to render results faithfully.
+/// Column metadata needed to render results.
+///
+/// `typmod` lets the grid show `numeric(12,2)` and `varchar(32)` correctly.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ColumnMeta {
     pub name: String,
     pub type_oid: u32,
     pub type_name: String,
-    /// Renders `numeric(12,2)` and `varchar(32)` correctly.
     pub typmod: i32,
 }
 

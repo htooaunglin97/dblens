@@ -1,13 +1,12 @@
 use async_trait::async_trait;
 use pglens_domain::DomainError;
 
-/// Read-only access to PostgreSQL catalog metadata.
+/// Read-only catalog access used by the explorer and the probe endpoint.
 ///
-/// Implemented by `pglens-postgres`. Future ports (`QueryPort`, `SecretPort`,
-/// `StatePort`) follow the same pattern: an application-owned trait, a thin
-/// infrastructure adapter, and a fake in tests.
+/// The PostgreSQL implementation lives in `pglens-postgres`. Other ports
+/// (`QueryPort`, `SecretPort`, `StatePort`) follow the same pattern.
 #[async_trait]
 pub trait CatalogPort: Send + Sync {
-    /// Returns the server version string, e.g. `PostgreSQL 18.0`.
+    /// Returns the server version string, for example `PostgreSQL 18.0`.
     async fn server_version(&self) -> Result<String, DomainError>;
 }

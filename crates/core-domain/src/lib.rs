@@ -1,8 +1,7 @@
-//! PgLens domain layer.
+//! Domain types shared by every adapter.
 //!
-//! This crate has no I/O dependencies. It owns the stable error taxonomy and
-//! the canonical wire representation of result values, so every adapter and
-//! transport agrees on the same shapes.
+//! No I/O lives here. This crate defines the error categories, result cells,
+//! and column metadata used by both delivery shells.
 
 pub mod error;
 pub mod value;

@@ -4,11 +4,9 @@ import { firstValueFrom } from 'rxjs';
 import { DbmsTransport, ProbeResult } from './dbms-transport';
 
 /**
- * Reads the startup bearer token from the URL fragment.
- *
- * Fragments are never sent to a server, so the token stays out of request
- * lines and access logs. It is stripped from the address bar immediately and
- * held in memory only — never `localStorage`, never a cookie.
+ * Reads the token from the URL fragment printed by the server, then removes it
+ * from the address bar. The value is kept in memory; fragments are not sent to
+ * the server.
  */
 export function takeTokenFromFragment(): string {
   const match = /(?:^|[#&])token=([^&]+)/.exec(window.location.hash);

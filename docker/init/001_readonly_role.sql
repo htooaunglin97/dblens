@@ -1,9 +1,7 @@
--- Disposable lab database bootstrap.
+-- Disposable lab database.
 --
--- Safety model (PRD §5.1): a dedicated non-superuser, non-owner, SELECT-only
--- role. The app is expected to connect as this role by default. Grants are the
--- first of three enforcement layers; the other two are session GUCs and
--- statement timeouts applied by the Rust adapter.
+-- The app connects as pglens_ro, a SELECT-only role. The Rust adapter adds
+-- read-only sessions and statement timeouts on top of these grants.
 
 CREATE ROLE pglens_ro LOGIN PASSWORD 'pglens_ro';
 

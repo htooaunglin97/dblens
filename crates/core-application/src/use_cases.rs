@@ -5,15 +5,16 @@ use serde::Serialize;
 
 use crate::ports::CatalogPort;
 
-/// Response returned by the skeleton probe endpoint.
+/// Response for `GET /api/v1/probe`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ProbeResult {
     pub app_version: String,
     pub server_version: String,
 }
 
-/// Vertical slice proving the wiring:
-/// transport → use case → port → infrastructure adapter.
+/// Returns the application version and whatever the catalog port reports.
+///
+/// This is the wiring check used by the Step 0 skeleton.
 pub struct Probe {
     catalog: Arc<dyn CatalogPort>,
 }

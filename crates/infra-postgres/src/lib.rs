@@ -1,21 +1,21 @@
-//! PostgreSQL infrastructure adapter.
+//! PostgreSQL adapter.
 //!
-//! Step 0 ships a stub so the vertical slice compiles without SQLx or a live
-//! database. The real pool, session bootstrap GUCs (PRD §5.1), cursor
-//! pagination, and cancellation land in their own feature branches.
+//! The Step 0 build uses a stub so the workspace compiles without SQLx or a
+//! running database. Pool setup, session settings, cursors, and cancellation
+//! are added in later slices.
 
 use async_trait::async_trait;
 use pglens_application::ports::CatalogPort;
 use pglens_domain::DomainError;
 
-/// Placeholder catalog adapter.
+/// Placeholder catalog.
 ///
-/// TODO(step-2): replace with a SQLx pool and a real `SELECT version()` probe.
+/// TODO: replace with a SQLx pool and a real `SELECT version()` query.
 pub struct StubCatalog;
 
 #[async_trait]
 impl CatalogPort for StubCatalog {
     async fn server_version(&self) -> Result<String, DomainError> {
-        Ok("PostgreSQL (stub — real connection lands in Step 2)".to_string())
+        Ok("PostgreSQL (stub, real connection lands in Step 2)".to_string())
     }
 }

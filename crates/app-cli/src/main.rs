@@ -1,7 +1,4 @@
-//! PgLens composition root.
-//!
-//! Wires concrete adapters into application use cases and starts the local
-//! HTTP shell. This is the only place that knows about every layer.
+//! Starts the local HTTP server and wires the concrete adapters.
 
 use std::sync::Arc;
 
@@ -23,8 +20,8 @@ async fn main() -> anyhow::Result<()> {
         .and_then(|value| value.parse().ok())
         .unwrap_or(7878);
 
-    // A fresh token on every start. It is delivered in the URL fragment so it
-    // never appears in a request line or server access log.
+    // New token each run. It is printed in the URL fragment, so it does not
+    // show up in request lines or access logs.
     let token = match std::env::var("PGLENS_TOKEN") {
         Ok(token) if !token.is_empty() => {
             tracing::warn!("using PGLENS_TOKEN from the environment (development only)");
